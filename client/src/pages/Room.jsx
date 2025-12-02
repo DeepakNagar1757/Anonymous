@@ -301,20 +301,25 @@ export default function Room() {
                     {msg.fileUrl && (
                       <div className="mt-2">
                         {msg.fileType?.startsWith('image/') ? (
-                          <img
-                            src={msg.fileUrl}
-                            alt={msg.fileName}
-                            className="max-w-full rounded-lg cursor-pointer"
-                            onClick={() => window.open(msg.fileUrl, '_blank')}
-                            onError={(e) => {
-                              e.target.style.display = 'none';
-                              e.target.nextSibling.style.display = 'block';
-                            }}
-                          />
-                          <div style={{ display: 'none' }} className="p-2 bg-gray-100 rounded text-sm text-gray-600">
-                            <p>Image not available (file may have been deleted)</p>
-                            {msg.fileName && <p className="text-xs mt-1">Original: {msg.fileName}</p>}
-                          </div>
+                          <>
+                            <img
+                              src={msg.fileUrl.split('?')[0]}
+                              alt={msg.fileName || 'Uploaded image'}
+                              className="max-w-full rounded-lg cursor-pointer"
+                              onClick={() => window.open(msg.fileUrl.split('?')[0], '_blank')}
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                                const errorDiv = e.target.nextElementSibling;
+                                if (errorDiv) {
+                                  errorDiv.style.display = 'block';
+                                }
+                              }}
+                            />
+                            <div style={{ display: 'none' }} className="p-2 bg-gray-100 rounded text-sm text-gray-600">
+                              <p>Image not available (file may have been deleted)</p>
+                              {msg.fileName && <p className="text-xs mt-1">Original: {msg.fileName}</p>}
+                            </div>
+                          </>
                         ) : msg.fileType?.startsWith('video/') ? (
                           <div>
                             <video
