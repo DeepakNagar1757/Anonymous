@@ -293,12 +293,30 @@ export default function Room() {
                             alt={msg.fileName}
                             className="max-w-full rounded-lg cursor-pointer"
                             onClick={() => window.open(msg.fileUrl, '_blank')}
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'block';
+                            }}
                           />
+                          <div style={{ display: 'none' }} className="p-2 bg-gray-100 rounded text-sm text-gray-600">
+                            <p>Image not available (file may have been deleted)</p>
+                            {msg.fileName && <p className="text-xs mt-1">Original: {msg.fileName}</p>}
+                          </div>
                         ) : msg.fileType?.startsWith('video/') ? (
                           <video
                             src={msg.fileUrl}
                             controls
                             className="max-w-full rounded-lg"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              const errorDiv = document.createElement('div');
+                              errorDiv.className = 'p-2 bg-gray-100 rounded text-sm text-gray-600';
+                              errorDiv.innerHTML = `
+                                <p>Video not available (file may have been deleted)</p>
+                                ${msg.fileName ? `<p class="text-xs mt-1">Original: ${msg.fileName}</p>` : ''}
+                              `;
+                              e.target.parentNode.appendChild(errorDiv);
+                            }}
                           >
                             Your browser does not support video playback.
                           </video>
@@ -307,6 +325,20 @@ export default function Room() {
                             href={msg.fileUrl}
                             download={msg.fileName}
                             className="flex items-center gap-2 p-2 bg-black bg-opacity-20 rounded hover:bg-opacity-30 transition"
+                            onClick={(e) => {
+                              // Check if file exists before downloading
+                              fetch(msg.fileUrl, { method: 'HEAD' })
+                                .then(res => {
+                                  if (!res.ok) {
+                                    e.preventDefault();
+                                    alert('File no longer available. It may have been deleted when the room closed.');
+                                  }
+                                })
+                                .catch(() => {
+                                  e.preventDefault();
+                                  alert('File no longer available. It may have been deleted when the room closed.');
+                                });
+                            }}
                           >
                             <span className="text-2xl">{getFileIcon(msg.fileType)}</span>
                             <div className="flex-1 min-w-0">
